@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Peekabot — identity-aware active perception and map-conditioned recovery. University of Pennsylvania CIS 5810 team project, December 2026.">
+  <meta name="theme-color" content="#0d151b">
+  <title>Peekabot — Intelligence beyond the visible frame</title>
+  <link rel="stylesheet" href="showcase.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="wordmark" href="#top"><span class="mark" aria-hidden="true"></span>peekabot<span class="wordmark-sub"> / Atlas</span></a>
+    <nav aria-label="Page navigation">
+      <a href="#method">Method</a><a href="#evidence">Results</a><a href="#demos">Demos</a>
+      <a class="nav-code" href="https://github.com/ViruVilvanathan/CIS5810-Peekabot/tree/demo">Source ↗</a>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">UNIVERSITY OF PENNSYLVANIA · CIS 5810 · DEC 2026</p>
+        <h1>Intelligence beyond the <span>visible frame.</span></h1>
+        <p class="lede">A camera loses sight of its target. Instead of treating the person as gone, Peekabot retains identity, reasons about hidden space, and recommends where to look next.</p>
+        <div class="actions"><a class="button primary" href="#demo">Watch the demo <span aria-hidden="true">↓</span></a><a class="button secondary" href="https://github.com/ViruVilvanathan/peekabot">GitHub case study ↗</a></div>
+        <p class="scope">Research prototype · Operator-guided viewpoint recovery · Developed by a CIS 5810 team</p>
+      </div>
+      <figure class="hero-visual">
+        <img src="media/story.jpg" alt="Three recorded demo phases: target tracked in live camera, an Atlas recovery viewpoint proposed on the map, and target reacquired when the person returns. Camera panes pixelated.">
+        <figcaption>Live-camera observations paired with Atlas spatial belief and proposed viewpoint. Frames from the December presentation.</figcaption>
+      </figure>
+    </section>
+    <section class="demo section" id="demo">
+      <div class="section-heading"><div><p class="eyebrow">THE SYSTEM IN ACTION</p><h2>From observation to recovery.</h2></div><p>Actual presentation recording. The camera remains stationary in the loss-to-return sequence; the operator would be responsible for executing a proposed route.</p></div>
+      <div class="demo-layout">
+        <div class="player"><video controls playsinline preload="metadata" poster="media/end-to-end.jpg" aria-label="Peekabot end-to-end December demo, 28 seconds"><source src="media/end-to-end.mp4" type="video/mp4">Your browser does not support video. <a href="media/end-to-end.mp4">Download the recording</a>.</video><div class="player-caption"><span>End-to-end presentation demo</span><span class="mono">00:28 · NO AUDIO · CAMERA PIXELATED</span></div></div>
+        <aside class="timeline"><h3>Follow the recording</h3>
+          <ol>
+            <li><span class="timestamp">00:00</span><div><strong>Import and inspect</strong><p>Prepared scene package with point cloud and planning map.</p></div></li>
+            <li><span class="timestamp">00:06</span><div><strong>Confirm camera pose</strong><p>Operator supplies position and heading.</p></div></li>
+            <li><span class="timestamp">00:10</span><div><strong>Enroll and track</strong><p>Appearance-verified visual observations update spatial belief.</p></div></li>
+            <li><span class="timestamp">00:18</span><div><strong>Loss and viewpoint</strong><p>Search becomes uncertain; Atlas recommends a new view.</p></div></li>
+            <li><span class="timestamp">00:25</span><div><strong>Reacquire identity</strong><p>Target returns independently. Camera does not execute the route.</p></div></li>
+          </ol>
+          <p class="micro">Timings refer to the edited presentation recording, not measured system latency. Setup and tracking portions are speed-adjusted as indicated in the original clip.</p>
+        </aside>
+      </div>
+    </section>
+    <section class="evidence section" id="evidence">
+      <div class="section-heading"><div><p class="eyebrow">RECORDED EXPERIMENTS</p><h2>What the evidence shows.</h2></div><p>Results reported in the December 6 course presentation; metric-specific small subsets, not a population-level benchmark.</p></div>
+      <div class="metrics">
+        <article><div class="metric-value">3/3</div><h3>Regained identity MATCH</h3><p>Three recorded re-identification scenarios; maximum interval between MATCH observations was 4.04 s.</p></article>
+        <article><div class="metric-value">1.41<span> s</span></div><h3>Mean loss-to-proposal</h3><p>Three of three final viewpoint trials produced a plan. This is planning timing, not physical reacquisition timing.</p></article>
+        <article><div class="metric-value">+16.3–88.8<span> pp</span></div><h3>Modeled visibility gain</h3><p>Planner-estimated visibility increase across reported proposals; not independently measured detection improvement.</p></article>
+      </div>
+      <div class="finding"><div><p class="eyebrow amber">A NEGATIVE RESULT THAT MATTERS</p><h3>Motion forecasting did not beat hold-last.</h3><p>Across the reported return-center comparison, the extrapolation residual was larger than the simpler stationary baseline. The comparison is relative to the return detection center, not independently measured hidden position. This is why the next iteration needs better pose, depth and uncertainty modeling.</p></div><div class="bars" role="img" aria-label="Mean return-center residual: hold-last 96 pixels; motion prediction 143 pixels. Lower is better.">
+        <div class="bar-caption">Mean return-center residual <span>Lower is better</span></div>
+        <div class="bar-label"><span>Hold last</span><strong>96 px</strong></div><div class="bar-track"><div class="bar hold"></div></div>
+        <div class="bar-label"><span>Motion prediction</span><strong>143 px</strong></div><div class="bar-track"><div class="bar forecast"></div></div>
+      </div></div>
+      <a class="text-link" href="https://github.com/ViruVilvanathan/peekabot/blob/main/docs/evaluation.md">Evaluation protocol, source and limitations ↗</a>
+    </section>
+    <section class="section method" id="method">
+      <div class="section-heading"><div><p class="eyebrow">SYSTEM DESIGN</p><h2>Perception is evidence.<br>Recovery is a decision.</h2></div><p>Separating current visual evidence, identity and spatial belief prevents a plausible prediction from becoming a false observation.</p></div>
+      <div class="pipeline" aria-label="System architecture">
+        <div><small>VISION</small><h3>Detect + associate</h3><p>YOLO11n · ByteTrack</p></div>
+        <span aria-hidden="true">→</span>
+        <div><small>IDENTITY</small><h3>Verify + remember</h3><p>OSNet · Enrolled gallery</p></div>
+        <span aria-hidden="true">→</span>
+        <div><small>ATLAS</small><h3>Estimate + search</h3><p>Ground-plane belief · Voxels</p></div>
+        <span aria-hidden="true">→</span>
+        <div><small>RECOVERY</small><h3>Rank + guide</h3><p>Visibility · Travel cost</p></div>
+      </div>
+      <div class="method-grid">
+        <article class="method-card"><h3>Identity outlives a track ID.</h3><p>A tracker associates detections; appearance verification checks the enrolled target. New track IDs can be accepted without re-enrollment when identity is confidently verified.</p><div class="inline-result"><span class="mono">TRACK 11</span><span aria-hidden="true">→</span><span class="mono">TRACK 14</span><span class="mono verified">SAME UID</span></div><p class="micro">Recorded field-of-view exit: 4.04 s between MATCH observations; return cosine similarity 0.801 in that example.</p></article>
+        <article class="method-card"><h3>Missing is not meaningless.</h3><p>Atlas uses a recent target estimate, camera pose proxy and estimated room geometry to exclude visible space and maintain a bounded search belief.</p><p class="formula">p(x | miss) ∝ p(x) [1 − 0.85 d(x)]</p><p class="micro">Illustrative miss update from the presentation; detectability d(x) is modeled, not calibrated. The implementation also excludes fully detectable cells.</p></article>
+        <article class="method-card"><h3>Choose the next useful view.</h3><p>Reachable viewpoints are ranked by modeled visibility gain, penalized for travel and orientation time. Reject infeasible routes; guide the operator, then re-verify identity.</p><p class="formula">utility(q) = ΔD(q) − 0.025 T(q)</p><p class="micro">Presentation scoring heuristic. The time penalty is tuned, not a learned or optimized constant.</p></article>
+      </div>
+      <figure class="scene-panel"><img src="media/scene.jpg" loading="lazy" alt="Actual Studio screen showing reconstructed scene point cloud and approximate planning grid"><figcaption><strong>Scene model → planning geometry.</strong> A room walkthrough feeds VGGT; missing structure was manually completed, then voxelized. Geometry is approximate, camera pose is operator-confirmed, and the route is advisory.</figcaption></figure>
+      <div class="supervisor"><h3>Recovery supervisor</h3><div class="states"><span>TRACK</span><b>→</b><span>COAST</span><b>→</b><span>PLAN</span><b>→</b><span>MOVE</span><b>→</b><span>VERIFY</span><b>→</b><span>TRACK</span></div><p>Brief misses coast without unnecessary movement. Rejected identities return to the recovery context. An expired or infeasible plan transitions to LOST; a changed pose invalidates the old route.</p></div>
+      <a class="text-link" href="https://github.com/ViruVilvanathan/peekabot/blob/main/docs/december-architecture.md">Technical architecture and implementation references ↗</a>
+    </section>
+    <section class="section" id="demos">
+      <div class="section-heading"><div><p class="eyebrow">EXPERIMENT LIBRARY</p><h2>Four additional recorded clips.</h2></div><p>These are real excerpts from the course deck. Camera panes have been pixelated for privacy; logs and map views are retained.</p></div>
+      <div class="video-grid">
+        <article class="clip"><video controls playsinline preload="none" poster="media/distractor.jpg" aria-label="OSNet distractor test, eight seconds"><source src="media/distractor.mp4" type="video/mp4"><a href="media/distractor.mp4">Download</a></video><div class="clip-body"><div class="clip-head"><h3>Identity against a distractor</h3><span class="mono">00:08</span></div><p>Same enrollment across changing track IDs; logged appearance scores distinguish the enrolled target and the distractor. Scores are asynchronous, not frame-aligned overlays.</p></div></article>
+        <article class="clip"><video controls playsinline preload="none" poster="media/exit-left.jpg" aria-label="Target exits field of view to the left, then returns"><source src="media/exit-left.mp4" type="video/mp4"><a href="media/exit-left.mp4">Download</a></video><div class="clip-body"><div class="clip-head"><h3>Field-of-view exit · left</h3><span class="mono">00:06</span></div><p>Observation → predicted/uncertain search → candidate available → observed target. The map visualizes belief and the proposed route.</p></div></article>
+        <article class="clip"><video controls playsinline preload="none" poster="media/exit-right.jpg" aria-label="Target exits field of view to the right, then returns"><source src="media/exit-right.mp4" type="video/mp4"><a href="media/exit-right.mp4">Download</a></video><div class="clip-body"><div class="clip-head"><h3>Field-of-view exit · right</h3><span class="mono">00:06</span></div><p>Search behavior when the enrolled target leaves the other side. The camera remains stationary; the cyan route is a recommendation.</p></div></article>
+        <article class="clip"><video controls playsinline preload="none" poster="media/cross-environment.jpg" aria-label="Tracking in two separate environments"><source src="media/cross-environment.mp4" type="video/mp4"><a href="media/cross-environment.mp4">Download</a></video><div class="clip-body"><div class="clip-head"><h3>Separate environments</h3><span class="mono">00:16</span></div><p>Visible tracking with approximate maps and assumed camera poses in distinct rooms. This is not cross-camera identity transfer or localization validation.</p></div></article>
+      </div>
+    </section>
+    <section class="section conclusions" id="contributions">
+      <div class="section-heading"><div><p class="eyebrow">CONTRIBUTIONS &amp; NEXT STEPS</p><h2>From passive tracking to active search.</h2></div><p>Peekabot is a team project; this case study foregrounds my systems integration and recovery work within the shared implementation.</p></div>
+      <div class="contribution-grid">
+        <article><h3>My contribution — Viru Vilvanathan</h3><p>Recovery supervisor, known-map planning, evidence integration, the Atlas spatial backend and its visibility-planning interface, Studio operator workflow, commissioning, and recording/evaluation tooling.</p><a class="text-link" href="https://github.com/XinningHe/CIS5810-Peekabot/commits/demo/?author=ViruVilvanathan">Contribution history ↗</a></article>
+        <article><h3>Team credit</h3><p><strong>Xinning He:</strong> detection and identity-verification pipeline, including identity recovery fixes.</p><p><strong>Colin (colin-airalux):</strong> baseline tracking, selected-target memory and motion prediction.</p><p class="micro">The public upstream history also records Chall523's baseline merge. All shared project contributors retain attribution.</p><a class="text-link" href="https://github.com/XinningHe/CIS5810-Peekabot/commits/demo/">Original commit history ↗</a></article>
+        <article><h3>What remains to be validated</h3><ul><li>Calibrated pose and depth; independent spatial ground truth.</li><li>Autonomous execution on a mobile robot, not only an advisory route.</li><li>Matched active-vs-stationary trials with correct-ID rate, time and traveled distance.</li><li>Generalization to arbitrary objects using appropriate embeddings and size priors.</li></ul></article>
+      </div>
+      <div class="source-box"><div><h3>Explore the actual implementation.</h3><p>The native fork preserves team history. The December <code>demo</code> branch pins the Atlas companion backend. This showcase is documentation and recorded evidence, not a separately runnable implementation.</p></div><div><a class="button primary" href="https://github.com/ViruVilvanathan/CIS5810-Peekabot/tree/demo">Runnable fork ↗</a><a class="button secondary" href="https://github.com/ViruVilvanathan/Robotics/tree/051e587aaa36dfe42863b3924277936d04d201c7/Atlas">Atlas backend ↗</a></div></div>
+    </section>
+  </main>
+  <footer><span>Peekabot · Penn CIS 5810 · Fall 2026</span><a href="https://github.com/ViruVilvanathan/peekabot">Case study source</a><a href="https://github.com/ViruVilvanathan">Viru Vilvanathan ↗</a></footer>
+</body>
+</html>

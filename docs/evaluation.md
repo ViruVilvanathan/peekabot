@@ -1,69 +1,58 @@
 # Metrics and validation
 
-[← Project overview](../README.md)
+[Project overview](../README.md) · [Recorded clips](demo.md) · [December architecture](december-architecture.md)
 
-## December demo: source-reported checks
+## December final presentation results
+
+Source: CIS 5810 Computer Vision team presentation *Demo*, December 6, 2026, revised December 11, slide 13 ("Experimental results"). The source reports evaluation subsets per metric; do not combine them into a single success rate. Details have been transcribed from the presentation, not independently recomputed from raw logs.
+
+| Metric | Reported result | Interpretation and denominator |
+| --- | --- | --- |
+| Re-identification | 3/3 scenarios regained enrolled-target MATCH; maximum 4.04 s between MATCH observations | Three scenarios in the reported subset; MATCH gap includes disappearance time. Not independently labeled correct-recovery accuracy. |
+| Viewpoint proposal | 3/3 final trials produced a plan; 1.41 s mean loss-to-proposal | Three final viewpoint trials; no claim of physical motion or time-to-reacquisition after movement. |
+| Viewpoint quality | +16.3–88.8 pp modeled visibility gain | Planner-estimated gain. Range from reported proposals; slide does not specify additional sample count or externally measured visibility. |
+| Motion prediction | 143 px mean return-center residual vs. 96 px hold-last | Motion estimate worse than stationary baseline; relative to return detection center, not ground-truth hidden target. Sample count not disclosed on that slide. |
+
+Selected individual examples (different subsets; not additional independent rates):
+
+- FOV exit (slide 3): tracker ID 11 → 14, same enrolled target UID, 4.04 s MATCH gap, return cosine score 0.801.
+- Short occlusion (slide 5): 1.14 s between matches; forecast center residual 132 px vs 40 px for hold-last relative to next detection center.
+- Annotated distractor clip (slide 4): tracker IDs 7 → 16 → 19, same enrollment; logged cosine summaries are asynchronous, not frame-aligned. This is qualitative evidence, not a distractor false-accept rate.
+
+The edited end-to-end clip (slide 12) shows a fixed camera, proposed new viewpoint and target return independently. This establishes the operator-guided pipeline's example behavior, not a demonstrated mobile robot control loop or evidence that moving caused recovery.
+
+## Source-reported engineering checks (separate from presentation experiments)
 
 | Check | Reported result | Interpretation |
 | --- | --- | --- |
-| Historical iteration 3/UI cleanup | 236 Python checks passed, 3 opt-in skips | Software tests, not the final demo suite |
-| CPU vs strict MPS | Matched all 13 person detections over 12 identical recorded frames | Device agreement, not detection accuracy |
-| Floor-camera trial offline replay | 17 planning timestamps: 0 original, 8 adjusted-origin, 16 adjusted-origin and multi-height visibility proposals | Candidate availability, not physical recovery success |
+| Historical UI/metric-depth iteration | 236 Python checks passed, 3 opt-in skips | Source-reported software testing, not a rerun of the December demo suite. |
+| CPU vs strict MPS | Matched all 13 person detections over 12 identical recorded frames | Device agreement, not detector accuracy. |
+| Floor-camera offline planning replay | 17 timestamps: 0 original, 8 adjusted-origin, 16 adjusted-origin + multi-height visibility proposals | Reported candidate-availability comparison, not physical recovery success. |
 
-See [validation history](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/VALIDATION.md) · [native runtime validation](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/NATIVE_RUNTIME_VALIDATION.md) · [Studio guide](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/PEEKABOT_STUDIO.md). The December demo adds labeled segments, rate sweeps and trial ZIP export; these are instrumentation rather than independently reviewed outcomes. No fresh tests were run for this portfolio refresh.
+Sources: [validation history](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/VALIDATION.md), [native runtime validation](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/NATIVE_RUNTIME_VALIDATION.md), [Studio guide](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/PEEKABOT_STUDIO.md).
 
-## Historical November baseline protocol and results status
+No fresh full implementation test suite or independent ground-truth recovery trial was run for this portfolio refresh. Public clips are redacted presentations, not original trial bundles.
 
-**Real baseline results are pending.** No human-reviewed trial measurements were available in the reviewed implementation snapshot. The concept video and its scripted perception decisions are excluded from performance evaluation.
+## Next validation campaign
 
-| Metric | Definition | Measured value |
-| --- | --- | --- |
-| Correct recovery | At least one independently correct current MATCH + TRACK after first reappearance | Pending |
-| Loss-to-confirmation | First correct confirmation minus true disappearance time | Pending |
-| Visible-to-confirmation | First correct confirmation minus first visible-again time | Pending |
-| Recovery @ 5/10/20/30 s | Correct confirmation within the deadline after disappearance | Pending |
-| Wrong confirmation after loss | Any independently wrong MATCH + TRACK after loss | Pending |
-| Visible sample coverage | Correctly confirmed visible sample frames / reviewed visible sample frames | Pending |
-| False-present sample rate | Confirmed absent-target sample frames / reviewed absent-target sample frames | Pending |
-| Prediction availability | Non-null estimates / processed frames in the first 1.5 s of annotated loss | Pending |
-| Forecast center error | Frozen position/velocity forecast versus independent future box center, also compared to hold-last-position | Pending |
-| Processed FPS | Processed frame intervals per capture/media second | Pending |
-| p50/p95 overlay-log latency | Capture timestamp to overlay-log event | Pending |
+The motion baseline failed to improve observed return-center residual in the reported comparison. That gives a concrete next experiment: use calibrated camera/depth, map constraints and uncertainty; compare frozen identical-anchor motion predictions against hold-last and verify future box centers separately from system predictions.
 
-Stationarity declarations and zero-velocity prediction fractions are diagnostic fields. They do not establish prediction accuracy.
+For recovery, use matched active-view versus stationary conditions:
 
-## What is recorded
-
-The native recording tool captures clean processed frames, the existing overlay video, timestamped frame metadata, system events, a run manifest, and configuration/model/source fingerprints. Independent human labels live in a separate file that the runtime does not read. Reports join decisions to reviewed ground truth and recompute trial/group CSVs.
-
-It records frames consumed by the pipeline, not every webcam sensor frame. Overlay-log latency is not sensor-to-display latency, and replay media FPS is not processing throughput. Sensor drops and physical travel are not measured by this recorder.
-
-## Baseline protocol
-
-- Three trials each: continuous visibility, short occlusion, long occlusion, reversal, and distractor while the target is absent.
-- Freeze camera, scene, target, lighting, thresholds, weights, and instrumentation for the baseline.
-- Enroll one person once and use one designed loss interval per recovery trial.
-- Review target visibility and identity correctness independently from system output.
-- Keep failed and interrupted trials in the inventory; define exclusions explicitly.
-- Continue no-return trials for at least 30 seconds after loss to evaluate all recovery deadlines.
-
-A trial ending before a deadline is censored at that deadline, not automatically a failure or success. Report evaluable counts and Wilson 95% intervals. Success-only recovery-time medians must be paired with failures and sample sizes.
-
-The forecast diagnostic uses continuous visible footage with future observations withheld from each frozen anchor. It tests the constant-velocity baseline against independently annotated future centers; it does not prove actual hidden trajectories or constitute a standard tracking benchmark.
-
-## Engineering validation
-
-| Evidence | Scope and limitation |
+| Measurement | Definition |
 | --- | --- |
-| Historical validation report: 188 passed, one skipped | Source-reported full-suite result; not rerun in full for this showcase |
-| Source-reported Chromium fixture checks | Synthetic capture/embeddings exercised UI enrollment, reference, states, prediction, and lifecycle; not real ReID accuracy |
-| Source-reported three-frame hardware smoke | Exercised real camera/model startup and JPEG transport; did not enroll a person |
-| Showcase map check | Actual controller/planner reached TRACK, then MOVE with a feasible obstacle-avoiding route in supplied example geometry |
-| Concept animation | Scripted visual explanation; perception numbers are not measurements |
+| Correct recovery | Independently correct current MATCH + TRACK after true loss and subsequent opportunity to observe |
+| Loss-to-confirmation | First correct confirmation minus independently annotated disappearance |
+| Visible-to-confirmation | First correct confirmation minus independently annotated first reappearance |
+| Recovery @ 5/10/20/30 s | Correct confirmation within deadline after disappearance; report evaluable counts, including failures |
+| Wrong confirmation | Independently incorrect MATCH + TRACK after loss |
+| Prediction residual | Frozen predicted vs independently annotated future box center; compare hold-last |
+| Spatial accuracy | Independent measured target location and camera pose error |
+| Travel distance / time | Executed physical path and time, not proposed route length |
+| Runtime | Processed frames per capture/media second; p50/p95 overlay-log latency, separately from sensor-to-display latency |
 
-The November notes did not establish real selected-person occlusion recovery, recorded-video recognition, or physical movement. The December documents still distinguish operator-guided trials and offline replay from independently measured recovery and localization accuracy. Docker configuration validation does not establish a successful image build or deployment.
+Plan at least three trials per condition for a pilot: continuous visibility, short occlusion, long occlusion, reversal and distractor while absent. Freeze scene, target, camera, thresholds and weights; use one designed loss interval per trial. Independent review labels must remain separate from the pipeline output. Retain failures and interrupted trials; right-censor trials ending before a deadline; report evaluable counts and Wilson 95% intervals rather than overinterpreting small samples.
 
-## Publication policy
+The implementation records clean processed frames, rendered overlay, frame metadata, events, run manifest and configuration/model/source fingerprints. It records frames consumed by the pipeline, not every webcam sensor frame. Overlay-log latency is not sensor-to-display latency; media FPS is not processing throughput.
 
-Publish a real trial only with its condition, code/config identity, independent review scope, success/failure status, and denominator. Keep generated media clearly identified and separate from measured results.
-
+The earlier November concept animation illustrated a supplied-map route with scripted perception, and is excluded from experimental evidence.
