@@ -4,7 +4,7 @@
 
 Peekabot explores how a camera-equipped observer can retain a selected person's identity, reason about where the person may be when occluded, and recommend a new viewpoint to recover visual evidence. The December demo connects learned visual perception to **Atlas**, my spatial robotics backend.
 
-[**Team source and runnable demo**](https://github.com/XinningHe/CIS5810-Peekabot/tree/demo) · [Atlas spatial backend](https://github.com/ViruVilvanathan/Robotics/tree/051e587aaa36dfe42863b3924277936d04d201c7/Atlas) · [November architecture](docs/architecture.md) · [Validation and metrics](docs/evaluation.md)
+[**Runnable code (my attributed fork)**](https://github.com/ViruVilvanathan/CIS5810-Peekabot/tree/demo) · [Original team demo](https://github.com/XinningHe/CIS5810-Peekabot/tree/demo) · [Atlas spatial backend](https://github.com/ViruVilvanathan/Robotics/tree/051e587aaa36dfe42863b3924277936d04d201c7/Atlas) · [November architecture](docs/architecture.md) · [Validation and metrics](docs/evaluation.md)
 
 > This is Viru Vilvanathan's portfolio and contribution case study, not a separate implementation of the team project. The original public repository is [XinningHe/CIS5810-Peekabot](https://github.com/XinningHe/CIS5810-Peekabot). Its default `main` is an early detector milestone; use `demo` for the integrated December prototype. The [team commit history](https://github.com/XinningHe/CIS5810-Peekabot/commits/demo/) preserves the original authorship.
 
