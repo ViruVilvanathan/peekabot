@@ -1,6 +1,8 @@
-# Proof-of-concept video
+# Proof-of-concept video — November prototype
 
 [← Project overview](../README.md)
+
+> Historical illustrative material, not the December Studio runtime. See [team demo source and live instructions](https://github.com/XinningHe/CIS5810-Peekabot/tree/f3fffe877aa86148a0c426c2322cc05d7e05aef0) and [Studio workflow](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/PEEKABOT_STUDIO.md).
 
 [Download / watch MP4](../assets/peekabot-concept.mp4)
 
@@ -28,5 +30,5 @@ This is a redrawn layout overview based on the implemented browser interface. It
 
 The map scene is 4 × 3 metres with one rectangular occluder, a supplied stationary target, and a supplied observer pose. The demo calls the existing recovery controller with an explicit simulation clock and renders its selected route. It does not export private implementation files into this repository.
 
-The source is private for now. The public repository is a portfolio showcase, not an installable release.
+The team implementation is now publicly accessible in the [upstream demo branch](https://github.com/XinningHe/CIS5810-Peekabot/tree/demo). This repository remains an attributed portfolio showcase, not an installable release.
 

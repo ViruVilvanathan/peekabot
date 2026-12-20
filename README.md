@@ -1,99 +1,87 @@
-# Peekabot
-### Identity-aware person tracking and occlusion recovery
+# Peekabot — Identity-aware active perception
 
-Select a person, keep checking that it is the same person, and reason about how an observer could regain sight after occlusion.
+**University of Pennsylvania · CIS 5810 Computer Vision · Fall 2026 team project**
 
-**Public project showcase · University of Pennsylvania, CIS 5810 · Work in progress**
+Peekabot explores how a camera-equipped observer can retain a selected person's identity, reason about where the person may be when occluded, and recommend a new viewpoint to recover visual evidence. The December demo connects learned visual perception to **Atlas**, my spatial robotics backend.
 
-> **The implementation repository is private for now.** This repository contains the project overview, frontend preview, architecture, evaluation plan, and an illustrative proof-of-concept video. It does not contain the private application source, model weights, or participant recordings.
+[**Team source and runnable demo**](https://github.com/XinningHe/CIS5810-Peekabot/tree/demo) · [Atlas spatial backend](https://github.com/ViruVilvanathan/Robotics/tree/051e587aaa36dfe42863b3924277936d04d201c7/Atlas) · [November architecture](docs/architecture.md) · [Validation and metrics](docs/evaluation.md)
 
-![Peekabot frontend overview](assets/frontend-overview.png)
+> This is Viru Vilvanathan's portfolio and contribution case study, not a separate implementation of the team project. The original public repository is [XinningHe/CIS5810-Peekabot](https://github.com/XinningHe/CIS5810-Peekabot). Its default `main` is an early detector milestone; use `demo` for the integrated December prototype. The [team commit history](https://github.com/XinningHe/CIS5810-Peekabot/commits/demo/) preserves the original authorship.
 
-*Frontend layout preview redrawn from the implemented dashboard—not a runtime screenshot. The application combines video, selected-person reference, identity evidence, pixel predictions, supplied-map planning, and shared episode logging.*
+## What we built
 
-[Watch the 24-second concept video](assets/peekabot-concept.mp4) · [Architecture](docs/architecture.md) · [Metrics and validation](docs/evaluation.md) · [Demo scope](docs/demo.md)
-
-## What the project does
-
-A short-term tracker can retain an ID without proving that the same person is still being followed. Peekabot combines detection and tracking with selected-person appearance verification and an explicit recovery state machine.
-
-| Component | Implemented behavior |
+| Layer | Implemented prototype |
 | --- | --- |
-| Perception | YOLO person detection and ByteTrack short-term association |
-| Identity | Click-to-enroll appearance reference; OSNet comparisons; MATCH, MISMATCH, or UNKNOWN evidence; guarded rebinding |
-| Motion | Short-horizon image-center extrapolation from verified observations while the camera is declared stationary |
-| Recovery | A supervisor handles verification, tracking, brief loss, planning, movement guidance, and timeout |
-| Planning | Evaluate viewpoints around a **supplied stationary world target**; reject occluded or unreachable candidates; plan collision-checked A* routes |
-| Frontend | Shared browser dashboard for video, reference crop, identity evidence, predictions, map, controls, and system-log download |
-| Evaluation | Native-pipeline recording, independent human annotation, per-trial metrics, and grouped CSV reports |
-
-## Proof of concept
-
-![Animated illustrative proof of concept](assets/peekabot-concept.gif)
-
-**This is an AI-authored explanatory animation, not recorded webcam footage.** Perception boxes and identity decisions are scripted. The recovery-map route is drawn from an actual execution of the project's planner on supplied example geometry. The video does not establish recognition accuracy, recovery success, or physical robot performance.
-
-The animation shows selected-person tracking, an occlusion, viewpoint/route planning, and the metrics used to evaluate real trials. A real-camera benchmark video has not been published yet.
-
-## System overview
+| Visual perception | YOLO11n detection, ByteTrack association, OSNet appearance verification and selected-target enrollment |
+| Evidence gating | Fresh, identity-approved observations enter the spatial pipeline; ambiguous or missing observations are not invented measurements |
+| Spatial estimation | Operator-confirmed camera pose and approximate intrinsics project bounding-box-based evidence to an estimated floor; Atlas maintains timestamped world-frame Kalman belief and covariance |
+| Scene geometry | Imported estimated point cloud and occupancy voxels, with explicit free/occupied/unknown space and footprint clearance |
+| Active recovery | Short 1.5 s motion forecast, bounded 30 s estimated-demo search, visibility and arrival/travel-cost scoring, candidate rotations and reachable views around mapped blockers |
+| Operator workflow | Studio live camera, 3D scene and planning map; advisory route acceptance, manual repositioning, pose reconfirmation and identity reacquisition |
+| Evaluation | Exact-frame evidence, runtime diagnostics, segmented trial recordings, JSONL logs and downloadable trial bundles |
 
 ```mermaid
-flowchart TD
-    F["RGB frames"] --> D["YOLO + ByteTrack"]
-    D --> I["OSNet selected-person verification"]
-    F --> I
-    I --> S["Recovery supervisor"]
-    I --> M["Verified image-motion history"]
-    M --> U["Browser dashboard + episode log"]
-    S --> P["Viewpoint selection + A*"]
-    G["Supplied map, target and observer pose"] --> P
-    P --> U
-    S --> U
+flowchart LR
+    C["Live camera"] --> D["YOLO + ByteTrack"]
+    D --> I["OSNet identity gate"]
+    I --> E["Current approved evidence"]
+    E --> K["Atlas ground-plane belief"]
+    M["Imported voxel map + assumed camera pose"] --> K
+    K --> P["Visibility + clearance-aware viewpoint planner"]
+    M --> P
+    P --> U["Studio advisory recovery"]
+    U --> R["Manual reposition + pose confirmation"]
+    R --> C
 ```
 
-**Two coordinate spaces stay separate:** motion predictions are in image pixels; recovery plans use supplied world metres. Pixel-to-world conversion, camera localization, and automatic robot control are not implemented. The predictor returns an estimated center and search radius, not a learned future trajectory.
+This is an **operator-guided research prototype**, not autonomous hardware navigation or certified safety. The imported scene, ground-contact proxy and camera pose are estimates. Moving the camera invalidates the prior spatial pose and starts a new estimated belief. Visibility scores and map-conditioned search probabilities are heuristic, not calibrated recovery probabilities.
 
-## My contributions
+## My contributions and team attribution
 
-**Viru Vilvanathan — M.S.E. Robotics, University of Pennsylvania**
+**Viru Vilvanathan** ([commit history](https://github.com/XinningHe/CIS5810-Peekabot/commits/demo/?author=ViruVilvanathan)) — recovery state machine and supervision, known-map recovery planning, spatial evidence integration, Atlas world-belief/visibility-planning interface, Studio frontend and operator workflow, runtime commissioning and recording/evaluation tooling. I also developed the separate Atlas companion backend.
 
-My work covers the recovery supervisor and controller, recovery planning integration, identity/motion integration, the shared browser pipeline, and baseline recording with independently labeled evaluation. The public overview is grounded in the current integration branch and its commit history.
+**Xinning He** ([GitHub](https://github.com/XinningHe)) — [initial detector](https://github.com/XinningHe/CIS5810-Peekabot/commit/80942d6374660e34b8eaf508cb15ff3b9fc335de) and [identity-verification pipeline](https://github.com/XinningHe/CIS5810-Peekabot/commit/1343c261458b0b484ed44eb76685f5888c429b53), including [identity recovery fixes](https://github.com/XinningHe/CIS5810-Peekabot/commit/f5f7a4b2dd56266a0670d8a331084ff2a7242dd1).
 
-Peekabot is a **team course project**. Xinning He implemented the initial detector; Colin contributed the baseline tracker, target memory, and image-motion predictor. I integrated these components rather than claiming sole authorship of the full perception stack.
+**Colin** ([colin-airalux](https://github.com/colin-airalux)) — [baseline person tracking](https://github.com/XinningHe/CIS5810-Peekabot/commit/8a583cd48d7c31ca755287a1f9c6bbb2e54ee7d9), [selected-target memory](https://github.com/XinningHe/CIS5810-Peekabot/commit/bad4dd8530290beabefd28e3fd9f044fe6aa6514) and [motion prediction](https://github.com/XinningHe/CIS5810-Peekabot/commit/10be0ba161bf661dab4ae6a6951b1dd88a158965).
 
-## Metrics
+The upstream history also records [Chall523](https://github.com/Chall523) as the account that [merged the baseline tracking contribution](https://github.com/XinningHe/CIS5810-Peekabot/commit/20ec7d6bf570702ad008ca596e84f660f55d2c00). The entire team retains credit for the shared project; the above describes contributions supported by commit history, not exclusive ownership. We integrated existing pretrained models and algorithms, not original training of YOLO or OSNet.
 
-**Measured baseline values: pending.** No real-trial result files were present in the reviewed integration snapshot.
+## Technical evidence
 
-| Evaluation area | Reported measurements |
+| Reported evidence | What it establishes |
 | --- | --- |
-| Recovery | Correct recovery; recovery within 5 / 10 / 20 / 30 seconds; loss-to-confirmation and visible-to-confirmation time |
-| Identity reliability | Wrong confirmations after loss; visible-sample coverage; false-present sample rate |
-| Prediction | Availability during the first 1.5 seconds of loss; stationary/zero-velocity diagnostics; future-center error against independent boxes |
-| Runtime | Processed FPS; acquisition-to-overlay-log latency at p50 and p95 |
+| 236 Python checks passed; 3 opt-in skips in historical UI/metric-depth iteration | Software contract and UI regression coverage, not a final-demo test rerun |
+| 13 person detections matched across CPU and strict Apple Silicon MPS on 12 identical recorded frames | Numerical agreement across devices; not detector accuracy |
+| 17 planning timestamps replayed from the Dec 5 floor-camera trial: 0 original proposals, 8 with origin adjustment, 16 with origin adjustment and multi-height visibility | Reported offline candidate-availability comparison, not physical recovery success |
 
-Confirmation requires **current identity MATCH and supervisor TRACK**, with correctness judged by an independent reviewer. Internal IDs and the system's own confidence are not ground truth. Recovery-time summaries must be read alongside failures, censored trials, and sample counts.
+Sources: [validation history](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/VALIDATION.md), [native inference commissioning](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/NATIVE_RUNTIME_VALIDATION.md), [Studio guide and replay](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/PEEKABOT_STUDIO.md). Full matched-baseline recovery rates, independently measured spatial accuracy and physical navigation performance are not established by the committed evidence.
 
-[Read metric definitions, validation scope, and the baseline protocol →](docs/evaluation.md)
+## Demo and evolution
 
-## Engineering details
+The original November showcase assets below illustrate the earlier supplied-map prototype; they are **not screenshots or recorded video of the December Studio**.
 
-- A background worker owns capture and inference; status reads use a separate cache.
-- Displayed images, metadata, and enrollment clicks share exact frame tokens.
-- Session epochs and route versions reject obsolete commands and waypoint acknowledgments.
-- Missing or ambiguous evidence is kept distinct from model/camera unavailability.
-- Predictions are cleared when the camera is declared moving and expire after short gaps.
-- System events and human outcome annotations are kept separate.
+![Earlier dashboard design preview](assets/frontend-overview.png)
+*Redrawn frontend layout based on the earlier implementation.*
 
-**Stack:** Python · FastAPI · NumPy · OpenCV · PyTorch / OSNet · Ultralytics YOLO / ByteTrack · JavaScript / Canvas · JSONL / CSV.
+[Watch the 24-second illustrative animation](assets/peekabot-concept.mp4). It uses scripted visual evidence and an actual planner route on supplied example geometry, rather than live webcam measurements.
 
-## Current status
+The [December Studio guide](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/PEEKABOT_STUDIO.md) documents the integrated camera, scene, plan and recording workflow. A reviewed recording of that demo has not been added to this showcase.
 
-The integration and evaluation tooling are implemented. The private validation notes report **188 passing tests** and one skipped opt-in browser test; that is a source-reported engineering check, not a perception benchmark or a fresh full-suite rerun for this showcase.
+## Run the original team implementation
 
-Real selected-person occlusion trials, measured baseline comparisons, recorded-video recognition evaluation, and physical route execution remain pending. The supplied-map planner assumes a stationary target and known 2D geometry.
+The December 6 [demo snapshot](https://github.com/XinningHe/CIS5810-Peekabot/tree/f3fffe877aa86148a0c426c2322cc05d7e05aef0) pins [Atlas](https://github.com/ViruVilvanathan/Robotics/tree/051e587aaa36dfe42863b3924277936d04d201c7/Atlas) as a Git submodule at `vendor/robotics`. Use native Python 3.11 and Git; follow the [upstream platform setup](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/README.md) and scene-package instructions.
 
-**Source access:** private for now. This showcase will be updated with real trial footage and measured results as they become available.
+```sh
+git clone --branch demo --recurse-submodules https://github.com/XinningHe/CIS5810-Peekabot.git
+cd CIS5810-Peekabot
+bash scripts/workstation.sh setup
+bash scripts/workstation.sh launch
+```
 
-[GitHub profile](https://github.com/ViruVilvanathan)
+Open `http://localhost:8000/peekabot`. The full workflow requires a prepared scene ZIP and camera access; follow upstream instructions for the supported platforms.
 
+For exact reproducibility, the reviewed commits are Peekabot `f3fffe877aa86148a0c426c2322cc05d7e05aef0` and Atlas `051e587aaa36dfe42863b3924277936d04d201c7`. Historical research branches are retained upstream; do not replace the pinned submodule with a floating Atlas checkout.
+
+There is no license detected on the team repository, so public access should not be taken as a grant of unrestricted reuse or redistribution.
+
+[GitHub profile](https://github.com/ViruVilvanathan) · [Robotics portfolio](https://github.com/ViruVilvanathan/Robotics)

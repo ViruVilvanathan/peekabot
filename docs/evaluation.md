@@ -2,7 +2,17 @@
 
 [← Project overview](../README.md)
 
-## Results status
+## December demo: source-reported checks
+
+| Check | Reported result | Interpretation |
+| --- | --- | --- |
+| Historical iteration 3/UI cleanup | 236 Python checks passed, 3 opt-in skips | Software tests, not the final demo suite |
+| CPU vs strict MPS | Matched all 13 person detections over 12 identical recorded frames | Device agreement, not detection accuracy |
+| Floor-camera trial offline replay | 17 planning timestamps: 0 original, 8 adjusted-origin, 16 adjusted-origin and multi-height visibility proposals | Candidate availability, not physical recovery success |
+
+See [validation history](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/VALIDATION.md) · [native runtime validation](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/NATIVE_RUNTIME_VALIDATION.md) · [Studio guide](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/PEEKABOT_STUDIO.md). The December demo adds labeled segments, rate sweeps and trial ZIP export; these are instrumentation rather than independently reviewed outcomes. No fresh tests were run for this portfolio refresh.
+
+## Historical November baseline protocol and results status
 
 **Real baseline results are pending.** No human-reviewed trial measurements were available in the reviewed implementation snapshot. The concept video and its scripted perception decisions are excluded from performance evaluation.
 
@@ -45,13 +55,13 @@ The forecast diagnostic uses continuous visible footage with future observations
 
 | Evidence | Scope and limitation |
 | --- | --- |
-| Private validation report: 188 passed, one skipped | Source-reported full-suite result; not rerun in full for this showcase |
+| Historical validation report: 188 passed, one skipped | Source-reported full-suite result; not rerun in full for this showcase |
 | Source-reported Chromium fixture checks | Synthetic capture/embeddings exercised UI enrollment, reference, states, prediction, and lifecycle; not real ReID accuracy |
 | Source-reported three-frame hardware smoke | Exercised real camera/model startup and JPEG transport; did not enroll a person |
 | Showcase map check | Actual controller/planner reached TRACK, then MOVE with a feasible obstacle-avoiding route in supplied example geometry |
 | Concept animation | Scripted visual explanation; perception numbers are not measurements |
 
-Real selected-person occlusion recovery, recorded-video recognition, and physical movement remain unvalidated in the reviewed notes. Docker configuration validation does not establish a successful image build or deployment.
+The November notes did not establish real selected-person occlusion recovery, recorded-video recognition, or physical movement. The December documents still distinguish operator-guided trials and offline replay from independently measured recovery and localization accuracy. Docker configuration validation does not establish a successful image build or deployment.
 
 ## Publication policy
 

@@ -1,6 +1,8 @@
-# Architecture and design
+# Architecture and design — November prototype
 
 [← Project overview](../README.md)
+
+> **Historical architecture.** This page records the earlier supplied-map/pixel-motion prototype. The December demo integrates Atlas ground-plane belief, estimated 3D occupancy, visibility-weighted planning and Studio. See the [December architecture and runnable source](https://github.com/XinningHe/CIS5810-Peekabot/tree/f3fffe877aa86148a0c426c2322cc05d7e05aef0) and [Studio design](https://github.com/XinningHe/CIS5810-Peekabot/blob/f3fffe877aa86148a0c426c2322cc05d7e05aef0/docs/recovery/PEEKABOT_STUDIO.md).
 
 Peekabot separates current visual evidence, selected-person identity, image motion, and recovery guidance. A plausible position estimate does not count as a new observation.
 
